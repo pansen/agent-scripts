@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
 #
-# nono-agy-acp — run the Antigravity ACP bridge so Zed can drive agy as an
-# agent, with every agy call going through nono-agy and thus the sandbox.
-# Bridge: https://github.com/shubzkothekar/antigravity-acp (release binary
-# agy-acp-darwin-arm64, placed in ../libexec relative to this script).
+# nono-agy — run the antigravity-clis inside the nono sandbox.
 #
-# Only agy is sandboxed; the bridge itself runs outside nono. It does not touch
-# the project, it only spawns agy, reads agy's conversation DBs from
-# ~/.gemini/antigravity-cli/conversations and keeps its state in ~/.agy-acp.
-# Running the bridge under nono too would nest one sandbox inside another.
+# nono flags of note:
+#   -s                     run silently, without visual prompts (from the
+#                          shared grant list)
+#   --allow-cwd            grant access to the current (Zed) project dir; the
+#                          level comes from the profile and defaults to
+#                          read-only, hence the extra --allow "$PWD" below
 #
-# The bridge passes --dangerously-skip-permissions to agy on every prompt, so
-# the sandbox is the only thing between agy and the machine. Directories Zed
-# adds to the session (--add-dir) are not granted by nono-agy, only the cwd.
-#
-#   AGY_BIN            the agy the bridge spawns: nono-agy instead of plain agy
-#   AGY_SKIP_DOWNLOAD  never fetch an agy release from GitHub
+# There is no antigravity profile in the nono registry (claude, codex and opencode
+# are the only agent packages), so this runs on the conservative default one.
 
 set -euo pipefail
 # set -x
@@ -33,17 +28,20 @@ while [[ -L "$self" ]]; do
   link="$(readlink "$self")"
   [[ "$link" == /* ]] && self="$link" || self="$(dirname "$self")/$link"
 done
-bin_dir="$(cd "$(dirname "$self")" && pwd)"
-libexec_dir="$(cd "$bin_dir/../libexec" && pwd)"
+source "$(cd "$(dirname "$self")/../libexec" && pwd)/nono-sandbox.bash"
 
-# The bridge prefers an `agy` next to its own executable over $AGY_BIN. One
-# there would run unsandboxed, so refuse to start rather than bypass nono.
-if [[ -e "$libexec_dir/agy" ]]; then
-  echo "nono-agy-acp: $libexec_dir/agy would bypass the sandbox; remove it." >&2
-  exit 1
-fi
+# antigravity-specific: project dir and its config dirs.
+sandbox=(
+  "${nono_sandbox_common[@]}"
+  # No profile means --allow-cwd is read-only; make the project writable.
+  --allow "$PWD"
+  --allow "$HOME/.antigravity"
+  --allow "$HOME/.config/antigravity"
+  --allow "$HOME/.gemini"
+  --allow "$HOME/Library/Caches"
 
-export AGY_BIN="$bin_dir/nono-agy"
-export AGY_SKIP_DOWNLOAD=1
+  # nvm-installed node versions.
+  --read "$HOME/.nvm/versions/node/"
+)
 
-exec "$libexec_dir/agy-acp-darwin-arm64" "$@"
+exec nono run "${sandbox[@]}" -- agy acp"$@" 2>> "$log_file"
