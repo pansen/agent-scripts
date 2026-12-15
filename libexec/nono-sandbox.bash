@@ -42,12 +42,15 @@ nono_sandbox_common=(
   --allow "$HOME/.local/state/mise"
   --allow "$HOME/.local/share/mise"
   --allow "$HOME/.local/share/NuGet"
+  --allow "$HOME/.local/state/pnpm"
   --allow "/opt/homebrew/Library/Homebrew/vendor/bundle"
 
   # App config & state (read+write)
   --allow "$HOME/.ansible"
   --allow "$HOME/Library/Application Support/Zed"
   --allow "$HOME/Library/Application Support/com.apple.container"
+  --allow "$HOME/Library/pnpm/store"
+  --allow "$HOME/Library/Caches/pnpm"
 
   # Read-only
   --read "$HOME/.config/tunmux"
