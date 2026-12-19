@@ -25,13 +25,14 @@ nono_sandbox_common=(
 
   # Tooling caches & data dirs (read+write)
   --allow "$HOME/.cache/uv"
-  --allow "$HOME/.local/share/uv"
+  --allow "$HOME/.cache/ty"
   --allow "$HOME/.cache/node"
   --allow "$HOME/.cache/yarn"
   --allow "$HOME/.cache/gh"
   --allow "$HOME/.cache/huggingface"
   --allow "$HOME/.cache/pyright-python"
   --allow "$HOME/.dotnet"
+  --allow "$HOME/.ollama/cache"
   --allow "$HOME/.nuget"
   --allow "$HOME/.yarn"
   --allow "$HOME/.npm"
@@ -42,6 +43,7 @@ nono_sandbox_common=(
   --allow "$HOME/.local/state/mise"
   --allow "$HOME/.local/share/mise"
   --allow "$HOME/.local/share/NuGet"
+  --allow "$HOME/.local/share/uv"
   --allow "$HOME/.local/state/pnpm"
   --allow "/opt/homebrew/Library/Homebrew/vendor/bundle"
 
@@ -58,6 +60,7 @@ nono_sandbox_common=(
   --read "$HOME/.config/gh"
   --read "$HOME/.config/k3d"
   --read "$HOME/.config/incus"
+  --read "$HOME/.ollama"
   --read /usr/local/libexec/container
   --read-file "$HOME/.config/git/ssh-rewrites"
 )
